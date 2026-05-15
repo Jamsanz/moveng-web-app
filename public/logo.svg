@@ -1,0 +1,85 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;900&amp;display=swap');
+      .wm { font-family: 'Nunito', 'Helvetica Neue', Arial, sans-serif; font-weight: 900; }
+      .tg { font-family: 'Nunito', 'Helvetica Neue', Arial, sans-serif; font-weight: 400; }
+    </style>
+    <clipPath id="sq"><rect x="0" y="0" width="1024" height="1024" rx="224"/></clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#006B3F"/>
+  <rect x="0" y="0" width="1024" height="440" fill="#008751" clip-path="url(#sq)"/>
+  <rect x="0" y="720" width="1024" height="304" fill="#0D1F0F" clip-path="url(#sq)"/>
+  <rect x="472" y="752" width="80" height="28" rx="5" fill="#6EE7B7" opacity="0.55"/>
+  <rect x="472" y="800" width="80" height="28" rx="5" fill="#6EE7B7" opacity="0.35"/>
+  <rect x="472" y="848" width="80" height="28" rx="5" fill="#6EE7B7" opacity="0.18"/>
+  <rect x="0" y="718" width="1024" height="10" fill="#091508" clip-path="url(#sq)"/>
+
+  <!-- Bus body -->
+  <rect x="212" y="290" width="600" height="390" rx="32" fill="#F0FDF4"/>
+  <rect x="240" y="272" width="544" height="56" rx="24" fill="#DCFCE7"/>
+  <rect x="212" y="630" width="600" height="52" rx="10" fill="#BBF7D0"/>
+
+  <!-- Windscreen -->
+  <rect x="274" y="316" width="476" height="210" rx="18" fill="#059669" opacity="0.7"/>
+  <rect x="292" y="328" width="150" height="58" rx="10" fill="#fff" opacity="0.22"/>
+
+  <!-- Wipers -->
+  <line x1="370" y1="520" x2="308" y2="406" stroke="#6EE7B7" stroke-width="5" stroke-linecap="round"/>
+  <line x1="654" y1="520" x2="716" y2="406" stroke="#6EE7B7" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Destination board -->
+  <rect x="274" y="290" width="476" height="32" rx="8" fill="#052E16"/>
+  <text x="512" y="313" font-family="'Nunito','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#6EE7B7" text-anchor="middle" letter-spacing="4">LAGOS  →  ABUJA</text>
+
+  <!-- Nigerian flag stripe -->
+  <rect x="212" y="468" width="200" height="16" fill="#008751"/>
+  <rect x="412" y="468" width="200" height="16" fill="#F0FDF4"/>
+  <rect x="612" y="468" width="200" height="16" fill="#008751"/>
+
+  <!-- Grille -->
+  <rect x="318" y="586" width="388" height="42" rx="10" fill="#052E16"/>
+  <rect x="334" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="390" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="446" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="502" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="558" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="614" y="595" width="44" height="22" rx="4" fill="#021B0E"/>
+  <rect x="670" y="595" width="24" height="22" rx="4" fill="#021B0E"/>
+
+  <!-- Headlights -->
+  <rect x="218" y="548" width="84" height="52" rx="14" fill="#FEF9C3"/>
+  <rect x="230" y="558" width="62" height="34" rx="9" fill="#FEFCE8"/>
+  <rect x="722" y="548" width="84" height="52" rx="14" fill="#FEF9C3"/>
+  <rect x="734" y="558" width="62" height="34" rx="9" fill="#FEFCE8"/>
+
+  <!-- Mirrors -->
+  <rect x="162" y="384" width="52" height="30" rx="7" fill="#BBF7D0"/>
+  <rect x="810" y="384" width="52" height="30" rx="7" fill="#BBF7D0"/>
+  <rect x="206" y="392" width="8" height="18" rx="2" fill="#6EE7B7"/>
+  <rect x="810" y="392" width="8" height="18" rx="2" fill="#6EE7B7"/>
+
+  <!-- Bumper -->
+  <rect x="206" y="630" width="612" height="30" rx="10" fill="#064E2E"/>
+
+  <!-- Wheels -->
+  <circle cx="336" cy="700" r="58" fill="#021B0E"/>
+  <circle cx="336" cy="700" r="38" fill="#0D1F0F"/>
+  <circle cx="336" cy="700" r="18" fill="#BBF7D0"/>
+  <circle cx="688" cy="700" r="58" fill="#021B0E"/>
+  <circle cx="688" cy="700" r="38" fill="#0D1F0F"/>
+  <circle cx="688" cy="700" r="18" fill="#BBF7D0"/>
+
+  <!-- Wheel arches -->
+  <ellipse cx="336" cy="668" rx="72" ry="38" fill="#006B3F"/>
+  <ellipse cx="688" cy="668" rx="72" ry="38" fill="#006B3F"/>
+
+  <!-- Wordmark -->
+  <text x="512" y="848" class="wm" font-size="116" fill="#FFFFFF" text-anchor="middle" letter-spacing="-1">Move<tspan fill="#6EE7B7">NG</tspan></text>
+
+  <!-- Tagline -->
+  <text x="512" y="904" class="tg" font-size="26" fill="#BBF7D0" text-anchor="middle" letter-spacing="10" opacity="0.9">YOUR BUS BUDDY</text>
+
+  <line x1="340" y1="922" x2="684" y2="922" stroke="#BBF7D0" stroke-width="1.5" opacity="0.3"/>
+</svg>
