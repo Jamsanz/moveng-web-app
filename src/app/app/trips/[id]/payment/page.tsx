@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { isAxiosError } from "axios";
 import type { Trip, Passenger, Booking, BookingDispatchResponse } from "@/types";
+import { estimateUnionFee, getTripOriginForUnionFee } from "@/lib/union-fee";
 
 function loadBookingPassengers(): Passenger[] {
   if (typeof window === "undefined") return [];
@@ -36,7 +37,7 @@ function apiErrorMessage(error: unknown, fallback: string): string {
 }
 import {
   ArrowLeft, CreditCard, Wallet, Star, Loader2, CheckCircle2,
-  AlertCircle, Tag, ArrowRight, MapPin, Clock, Shield, Heart,
+  AlertCircle, ArrowRight, MapPin, Clock, Shield, Heart,
 } from "lucide-react";
 
 type PaymentMethod = "card" | "wallet";
@@ -46,7 +47,9 @@ function PaymentContent({ tripId }: { tripId: string }) {
   const { user, refreshUser } = useAuth();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const seats = searchParams.get("seats")?.split(",") || [];
+  const isCharter = searchParams.get("mode") === "charter";
+  const charterPassengerCount = parseInt(searchParams.get("passengerCount") || "1");
+  const seats = isCharter ? [] : searchParams.get("seats")?.split(",") || [];
   const passengersCount = parseInt(searchParams.get("passengers") || "1");
   const totalParam = Number(searchParams.get("total") || "0");
 
@@ -68,16 +71,51 @@ function PaymentContent({ tripId }: { tripId: string }) {
   });
 
   const trip = tripData?.data;
+  const loyaltyRedemptionAllowed = trip?.agency?.settings?.allowLoyaltyRedemption ?? true;
 
   // Calculate pricing (matching mobile: 1000 points = ₦500)
   const totalAmount = totalParam || (trip ? (typeof trip.price === "object" ? trip.price.amount : (trip.price as number)) * passengersCount : 0);
   const loyaltyPoints = user?.loyaltyPoints?.balance ?? 0;
   const loyaltyValue = Math.floor(loyaltyPoints / 1000) * 500;
-  const loyaltyDiscount = useLoyalty ? Math.min(loyaltyValue, totalAmount) : 0;
+  const [unionFeeNGN, setUnionFeeNGN] = useState(0);
+  const [unionFeeLoading, setUnionFeeLoading] = useState(false);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    void (async () => {
+      if (!trip) {
+        if (isCurrent) {
+          setUnionFeeNGN(0);
+          setUnionFeeLoading(false);
+        }
+        return;
+      }
+
+      setUnionFeeLoading(true);
+      setUnionFeeNGN(0);
+
+      try {
+        const fee = await estimateUnionFee(getTripOriginForUnionFee(trip));
+        if (isCurrent) setUnionFeeNGN(fee);
+      } catch {
+        if (isCurrent) setUnionFeeNGN(0);
+      } finally {
+        if (isCurrent) setUnionFeeLoading(false);
+      }
+    })();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [trip]);
+
+  const loyaltyDiscount = useLoyalty && loyaltyRedemptionAllowed ? Math.min(loyaltyValue, totalAmount) : 0;
   const affiliateDiscount = affiliateValid ? Math.round(totalAmount * 0.05) : 0;
-  const finalAmount = Math.max(totalAmount - loyaltyDiscount - affiliateDiscount, 0);
+  const ticketAfterDiscounts = Math.max(totalAmount - loyaltyDiscount - affiliateDiscount, 0);
+  const finalAmount = ticketAfterDiscounts + unionFeeNGN;
   const walletBalance = user?.wallet?.balance || 0;
-  const canPayWithWallet = walletBalance >= finalAmount;
+  const canPayWithWallet = !unionFeeLoading && walletBalance >= finalAmount;
 
   // Validate affiliate code
   const validateAffiliateCode = async (code: string) => {
@@ -100,6 +138,11 @@ function PaymentContent({ tripId }: { tripId: string }) {
     };
   }, []);
 
+  // Reset loyalty toggle if agency does not allow redemption
+  useEffect(() => {
+    if (!loyaltyRedemptionAllowed) setUseLoyalty(false);
+  }, [loyaltyRedemptionAllowed]);
+
   const navigateToConfirmation = useCallback((bookingObj: Booking) => {
     queryClient.invalidateQueries({ queryKey: ["bookings"] });
     queryClient.invalidateQueries({ queryKey: ["trip", tripId] });
@@ -116,7 +159,10 @@ function PaymentContent({ tripId }: { tripId: string }) {
       api.post<BookingDispatchResponse>("/bookings", {
         tripId,
         type: "one_way",
-        passengers,
+        passengers: isCharter
+          ? passengers.map(({ seatNumber: _seatNumber, ...p }) => p)
+          : passengers,
+        ...(isCharter ? { bookingMode: "charter", passengerCount: charterPassengerCount } : {}),
         paymentMethod,
         loyaltyPointsToRedeem: useLoyalty ? Math.min(loyaltyPoints, Math.ceil(totalAmount / 500) * 1000) : 0,
         ...(affiliateValid && affiliateCode ? { affiliateCode } : {}),
@@ -127,12 +173,13 @@ function PaymentContent({ tripId }: { tripId: string }) {
       const payload = response.data;
 
       if (paymentMethod === "wallet") {
-        const bookingObj = payload.outbound ?? payload.booking;
+        const bookingObj = payload.outbound ?? payload;
+
         if (!bookingObj) {
           setErrorMsg("Booking could not be confirmed. Please try again.");
           return;
         }
-        navigateToConfirmation(bookingObj);
+        navigateToConfirmation(bookingObj as Booking);
         return;
       }
 
@@ -320,7 +367,7 @@ function PaymentContent({ tripId }: { tripId: string }) {
           </Card>
 
           {/* Loyalty points toggle */}
-          {loyaltyPoints > 0 && (
+          {loyaltyPoints > 0 && loyaltyRedemptionAllowed && (
             <button
               onClick={() => setUseLoyalty(!useLoyalty)}
               className={`w-full flex items-center justify-between p-5 rounded-xl border-2 transition-all cursor-pointer ${useLoyalty
@@ -398,9 +445,9 @@ function PaymentContent({ tripId }: { tripId: string }) {
               {/* Trip info */}
               <div className="flex items-center gap-2 text-sm">
                 <MapPin className="w-4 h-4 text-primary shrink-0" />
-                <span>{trip.route.origin.state}</span>
+                <span>{trip.carpoolRoute?.origin?.state ?? trip.route?.origin?.state}</span>
                 <ArrowRight className="w-3 h-3 text-muted-foreground" />
-                <span>{trip.route.destination.state}</span>
+                <span>{trip.carpoolRoute?.destination?.state ?? trip.route?.destination?.state}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="w-4 h-4 shrink-0" />
@@ -414,12 +461,18 @@ function PaymentContent({ tripId }: { tripId: string }) {
               <div className="border-t border-border pt-3 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {passengersCount} seat{passengersCount > 1 ? "s" : ""} × ₦{tripPrice.toLocaleString()}
+                    {isCharter
+                      ? "Entire vehicle (charter)"
+                      : `${passengersCount} seat${passengersCount > 1 ? "s" : ""} × ₦${tripPrice.toLocaleString()}`}
                   </span>
                   <span>₦{totalAmount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>Seats: {seats.join(", ")}</span>
+                  <span>
+                    {isCharter
+                      ? `${charterPassengerCount} traveller${charterPassengerCount > 1 ? "s" : ""}`
+                      : `Seats: ${seats.join(", ")}`}
+                  </span>
                 </div>
                 {useLoyalty && loyaltyDiscount > 0 && (
                   <div className="flex justify-between text-sm text-primary">
@@ -433,13 +486,28 @@ function PaymentContent({ tripId }: { tripId: string }) {
                     <span>-₦{affiliateDiscount.toLocaleString()}</span>
                   </div>
                 )}
+                {unionFeeLoading && (
+                  <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>Transport union fee</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      Calculating
+                    </span>
+                  </div>
+                )}
+                {unionFeeNGN > 0 && (
+                  <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>Transport union fee</span>
+                    <span>₦{unionFeeNGN.toLocaleString()}</span>
+                  </div>
+                )}
               </div>
 
               <div className="border-t border-border pt-3">
                 <div className="flex justify-between items-center">
                   <span className="font-semibold">Total</span>
                   <span className="text-2xl font-extrabold text-primary">
-                    ₦{finalAmount.toLocaleString()}
+                    {unionFeeLoading ? "Calculating" : `₦${finalAmount.toLocaleString()}`}
                   </span>
                 </div>
               </div>
@@ -452,14 +520,15 @@ function PaymentContent({ tripId }: { tripId: string }) {
               disabled={
                 bookMutation.isPending ||
                 verifyingPayment ||
+                unionFeeLoading ||
                 (paymentMethod === "wallet" && !canPayWithWallet) ||
                 passengers.length === 0
               }
             >
-              {bookMutation.isPending || verifyingPayment ? (
+              {bookMutation.isPending || verifyingPayment || unionFeeLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  {verifyingPayment ? "Verifying..." : "Processing..."}
+                  {unionFeeLoading ? "Calculating total..." : verifyingPayment ? "Verifying..." : "Processing..."}
                 </>
               ) : (
                 <>

@@ -16,18 +16,30 @@ function PassengerDetailsContent({ tripId }: { tripId: string }) {
   const router = useRouter();
   const { user } = useAuth();
   const searchParams = useSearchParams();
-  const seats = searchParams.get("seats")?.split(",") || [];
+  const isCharter = searchParams.get("mode") === "charter";
+  const charterPrice = searchParams.get("charterPrice") || "0";
+  const seats = isCharter ? [] : searchParams.get("seats")?.split(",") || [];
   const passengersCount = parseInt(searchParams.get("passengers") || "1");
   const priceParam = searchParams.get("price") || "0";
   const [contactEmail, setContactEmail] = useState(user?.email || "");
+  const [groupSize, setGroupSize] = useState("1");
 
   const [passengers, setPassengers] = useState<Passenger[]>(
-    seats.map((seat, i) => ({
-      firstName: i === 0 ? (user?.profile.firstName || "") : "",
-      lastName: i === 0 ? (user?.profile.lastName || "") : "",
-      phone: i === 0 ? (user?.phone || "") : "",
-      seatNumber: seat,
-    }))
+    isCharter
+      ? [
+          {
+            firstName: user?.profile.firstName || "",
+            lastName: user?.profile.lastName || "",
+            phone: user?.phone || "",
+            seatNumber: "",
+          },
+        ]
+      : seats.map((seat, i) => ({
+          firstName: i === 0 ? (user?.profile.firstName || "") : "",
+          lastName: i === 0 ? (user?.profile.lastName || "") : "",
+          phone: i === 0 ? (user?.phone || "") : "",
+          seatNumber: seat,
+        }))
   );
 
   const { data: tripData } = useQuery({
@@ -43,15 +55,19 @@ function PassengerDetailsContent({ tripId }: { tripId: string }) {
     );
   };
 
-  const isValid = passengers.every((p) => p.firstName.trim() && p.lastName.trim() && p.phone.trim()) && contactEmail.includes("@");
+  const isValid =
+    passengers.every((p) => p.firstName.trim() && p.lastName.trim() && p.phone.trim()) &&
+    contactEmail.includes("@") &&
+    (!isCharter || Number(groupSize) >= 1);
 
   const handleContinue = () => {
     if (!isValid) return;
-    const total = String(Number(priceParam) * passengers.length);
+    const total = isCharter ? charterPrice : String(Number(priceParam) * passengers.length);
     sessionStorage.setItem("booking_passengers", JSON.stringify(passengers));
     sessionStorage.setItem("booking_seats", JSON.stringify(seats));
     sessionStorage.setItem("booking_email", contactEmail);
-    router.push(`/app/trips/${tripId}/payment?seats=${seats.join(",")}&passengers=${passengersCount}&price=${priceParam}&total=${total}`);
+    const charterParams = isCharter ? `&mode=charter&passengerCount=${Number(groupSize) || 1}` : "";
+    router.push(`/app/trips/${tripId}/payment?seats=${seats.join(",")}&passengers=${passengersCount}&price=${priceParam}&total=${total}${charterParams}`);
   };
 
   return (
@@ -101,8 +117,8 @@ function PassengerDetailsContent({ tripId }: { tripId: string }) {
                 {i + 1}
               </div>
               <div>
-                <p className="font-semibold text-sm">Passenger {i + 1}</p>
-                <p className="text-xs text-muted-foreground">Seat {passenger.seatNumber}</p>
+                <p className="font-semibold text-sm">{isCharter ? "Lead Passenger" : `Passenger ${i + 1}`}</p>
+                <p className="text-xs text-muted-foreground">{isCharter ? "Entire vehicle" : `Seat ${passenger.seatNumber}`}</p>
               </div>
               {i === 0 && (
                 <span className="ml-auto text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-semibold">
@@ -145,6 +161,20 @@ function PassengerDetailsContent({ tripId }: { tripId: string }) {
                   className="h-11"
                 />
               </div>
+              {isCharter && (
+                <div className="space-y-2">
+                  <Label htmlFor="group-size">How many people are travelling?</Label>
+                  <Input
+                    id="group-size"
+                    type="number"
+                    min={1}
+                    placeholder="1"
+                    value={groupSize}
+                    onChange={(e) => setGroupSize(e.target.value)}
+                    className="h-11"
+                  />
+                </div>
+              )}
             </div>
           </Card>
         ))}
@@ -155,14 +185,19 @@ function PassengerDetailsContent({ tripId }: { tripId: string }) {
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {passengers.length} passenger{passengers.length > 1 ? "s" : ""} × ₦{(typeof trip.price === "object" ? trip.price.amount : trip.price).toLocaleString()}
+                  {isCharter
+                    ? "Entire vehicle (charter)"
+                    : `${passengers.length} passenger${passengers.length > 1 ? "s" : ""} × ₦${(typeof trip.price === "object" ? trip.price.amount : trip.price).toLocaleString()}`}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Seats: {seats.join(", ")}
+                  {isCharter ? `${Number(groupSize) || 1} traveller${(Number(groupSize) || 1) > 1 ? "s" : ""}` : `Seats: ${seats.join(", ")}`}
                 </p>
               </div>
               <p className="text-xl font-extrabold text-primary">
-                ₦{((typeof trip.price === "object" ? trip.price.amount : trip.price) * passengers.length).toLocaleString()}
+                ₦{(isCharter
+                  ? Number(charterPrice)
+                  : (typeof trip.price === "object" ? trip.price.amount : trip.price) * passengers.length
+                ).toLocaleString()}
               </p>
             </div>
           </Card>

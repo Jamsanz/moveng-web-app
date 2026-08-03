@@ -4,7 +4,7 @@ export interface User {
   _id: string;
   email: string;
   phone: string;
-  role: "passenger" | "agency_admin" | "super_admin";
+  role: "passenger" | "agency_admin" | "super_admin" | "carpool_host";
   profile: {
     firstName: string;
     lastName: string;
@@ -37,6 +37,7 @@ export interface Agency {
     rebookingPolicy?: { allowedWithin: number; feePercent: number };
     cancellationPolicy?: { allowedBefore: number; refundPercent: number };
     parcelCategories?: ParcelCategoryOption[];
+    allowLoyaltyRedemption?: boolean;
   };
 }
 
@@ -50,15 +51,39 @@ export interface ParcelCategoryOption {
 
 export interface Trip {
   _id: string;
-  agency: Agency;
-  route: {
+  providerType?: "agency" | "carpool";
+  agency?: Agency;
+  hostId?: string;
+  host?: Pick<User, "profile"> & { rating?: { average: number; count: number } };
+  route?: {
     _id?: string;
     origin: { state: string; city: string; terminal?: string };
     destination: { state: string; city: string; terminal?: string };
     distance?: number;
     estimatedDuration?: number;
   };
-  vehicle: {
+  carpoolRoute?: {
+    origin: { state: string; city: string };
+    destination: { state: string; city: string };
+  };
+  pickupPoint?: { address?: string; terminalId?: string };
+  carpoolVehicle?: {
+    type?: string;
+    make?: string;
+    model?: string;
+    plateNumber?: string;
+    color?: string;
+    totalSeats?: number;
+    seatLayout?: {
+      rows: number;
+      columns: number;
+      layout: (string | null)[][];
+    };
+    amenities?: string[];
+    images?: string[];
+  };
+  carpoolVehicleId?: string | CarpoolVehicle;
+  vehicle?: {
     _id: string;
     plateNumber: string;
     type: string;
@@ -80,7 +105,35 @@ export interface Trip {
   totalSeats: number;
   recurring?: { enabled: boolean; daysOfWeek: string[] };
   parcelCapacity?: { maxKg: number; currentKg: number };
+  charter?: {
+    enabled: boolean;
+    price: { amount: number; currency: string };
+    status: "available" | "chartered";
+    charterBookingId?: string;
+  };
   createdAt?: string;
+}
+
+export interface CarpoolVehicle {
+  _id: string;
+  hostId: string;
+  type: "compact" | "sedan" | "suv" | "mpv" | "sienna";
+  make?: string;
+  model?: string;
+  plateNumber: string;
+  color?: string;
+  totalSeats: number;
+  seatLayout: {
+    rows: number;
+    columns: number;
+    layout: (string | null)[][];
+  };
+  amenities: string[];
+  images?: string[];
+  approvalStatus: "pending" | "approved" | "rejected";
+  rejectionReason?: string;
+  isDefault: boolean;
+  isActive: boolean;
 }
 
 export interface Seat {
@@ -102,8 +155,9 @@ export interface Booking {
   passengers: Passenger[];
   seats: string[];
   totalAmount: number;
+  unionFeeAmount?: number;
   baseAmount?: number;
-  discountAmount: number;
+  discountAmount?: number;
   loyaltyPointsUsed: number;
   loyaltyDiscount?: number;
   affiliateDiscount?: number;
@@ -161,6 +215,7 @@ export interface Parcel {
     address?: string;
   };
   price: number;
+  paymentMethod?: "card" | "wallet" | "pay_at_terminal" | "pay_on_delivery";
   status: "registered" | "checked_in" | "loaded" | "in_transit" | "arrived" | "collected" | "uncollected" | "returned" | "cancelled" | "expired";
   statusHistory: { status: string; timestamp: string; note?: string }[];
   collectionCode?: string;
@@ -171,12 +226,13 @@ export interface Parcel {
 
 export interface Notification {
   _id: string;
-  user: string;
+  userId: string;
   title: string;
   body: string;
   type: string;
   data?: Record<string, unknown>;
-  isRead: boolean;
+  read: boolean;
+  readAt?: string | null;
   createdAt: string;
 }
 
