@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
 import { Card } from "@/components/ui/card";
@@ -19,6 +19,7 @@ interface AffiliateData {
   code: string;
   totalReferrals: number;
   totalEarnings: number;
+  availableBalance?: number;
   totalBookings: number;
   status: "active" | "pending" | "inactive";
 }
@@ -48,6 +49,35 @@ export default function AffiliatePage() {
 
   const applyMutation = useMutation({
     mutationFn: () => api.post("/affiliates/apply"),
+  });
+
+  const queryClient = useQueryClient();
+  const [actionMsg, setActionMsg] = useState("");
+
+  const withdrawMutation = useMutation({
+    mutationFn: (amount: number) => api.post("/affiliates/withdraw", { amount }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["affiliate-me"] });
+      setActionMsg("Withdrawal initiated — your earnings are on the way to your bank account.");
+      setTimeout(() => setActionMsg(""), 5000);
+    },
+    onError: (err: any) => {
+      setActionMsg(err?.response?.data?.message || "Withdrawal failed");
+      setTimeout(() => setActionMsg(""), 5000);
+    },
+  });
+
+  const transferMutation = useMutation({
+    mutationFn: (amount: number) => api.post("/affiliates/transfer-to-wallet", { amount }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["affiliate-me"] });
+      setActionMsg("Earnings moved to your wallet.");
+      setTimeout(() => setActionMsg(""), 5000);
+    },
+    onError: (err: any) => {
+      setActionMsg(err?.response?.data?.message || "Transfer failed");
+      setTimeout(() => setActionMsg(""), 5000);
+    },
   });
 
   const affiliate = affiliateData?.data;
@@ -158,6 +188,41 @@ export default function AffiliatePage() {
             {affiliate.status}
           </Badge>
         </div>
+      </Card>
+
+      {/* Withdrawable balance */}
+      <Card className="p-5">
+        {actionMsg && (
+          <p className="text-sm text-primary font-medium mb-3">{actionMsg}</p>
+        )}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <p className="text-xs text-muted-foreground">Available Balance</p>
+            <p className="text-3xl font-extrabold">
+              ₦{(affiliate.availableBalance ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => withdrawMutation.mutate(affiliate.availableBalance ?? 0)}
+              disabled={(affiliate.availableBalance ?? 0) < 1000 || withdrawMutation.isPending}
+              className="cursor-pointer"
+            >
+              Withdraw to Bank
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => transferMutation.mutate(affiliate.availableBalance ?? 0)}
+              disabled={(affiliate.availableBalance ?? 0) < 1 || transferMutation.isPending}
+              className="cursor-pointer"
+            >
+              Move to Wallet
+            </Button>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          Withdrawals go to your saved bank account (min ₦1,000). Moving to wallet lets you spend earnings on bookings.
+        </p>
       </Card>
 
       {/* Stats */}

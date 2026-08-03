@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-type Modal = "fund" | "withdraw" | null;
+type Modal = "fund" | null;
 
 export default function WalletPage() {
   const { user, refreshUser } = useAuth();
@@ -58,19 +58,6 @@ export default function WalletPage() {
     },
   });
 
-  // Withdraw mutation
-  const withdrawMutation = useMutation({
-    mutationFn: (amt: number) => api.post("/payments/wallet/withdraw", { amount: amt }),
-    onSuccess: () => {
-      refreshUser();
-      queryClient.invalidateQueries({ queryKey: ["wallet-history"] });
-      setSuccess(`₦${parseInt(amount).toLocaleString()} withdrawal initiated!`);
-      setModal(null);
-      setAmount("");
-      setTimeout(() => setSuccess(""), 4000);
-    },
-  });
-
   const quickAmounts = [1000, 2000, 5000, 10000, 20000, 50000];
 
   return (
@@ -103,14 +90,6 @@ export default function WalletPage() {
           <Button onClick={() => setModal("fund")} className="flex-1 gap-2 cursor-pointer">
             <Plus className="w-4 h-4" />
             Fund Wallet
-          </Button>
-          <Button
-            onClick={() => setModal("withdraw")}
-            variant="outline"
-            className="flex-1 gap-2 cursor-pointer"
-          >
-            <ArrowUpRight className="w-4 h-4" />
-            Withdraw
           </Button>
           <Link href="/app/wallet/bank" className="flex-1">
             <Button variant="outline" className="w-full gap-2 cursor-pointer">
@@ -207,7 +186,7 @@ export default function WalletPage() {
           <Card className="relative z-10 w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold">
-                {modal === "fund" ? "Fund Wallet" : "Withdraw Funds"}
+                Fund Wallet
               </h3>
               <button onClick={() => setModal(null)} className="p-1 hover:bg-muted rounded-lg cursor-pointer">
                 <X className="w-5 h-5" />
@@ -224,7 +203,7 @@ export default function WalletPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="h-13 text-xl text-center font-bold"
-                  min={modal === "withdraw" ? 1000 : 100}
+                  min={100}
                   autoFocus
                 />
               </div>
@@ -246,82 +225,30 @@ export default function WalletPage() {
                 ))}
               </div>
 
-              {/* Withdraw warnings */}
-              {modal === "withdraw" && (
-                <div className="space-y-2">
-                  {!bankAccount && (
-                    <div className="flex gap-2 p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
-                      <AlertCircle className="w-4 h-4 text-yellow-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-xs font-semibold text-yellow-700 dark:text-yellow-500">No bank account</p>
-                        <p className="text-xs text-muted-foreground">
-                          Please{" "}
-                          <Link href="/app/wallet/bank" className="text-primary underline">
-                            add a bank account
-                          </Link>{" "}
-                          before withdrawing.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                  {parseInt(amount) > balance && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      Insufficient balance
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Min: ₦1,000 · Max: ₦500,000/day · Processing: 24 hours
-                  </p>
-                </div>
-              )}
-
-              {modal === "fund" && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5" />
-                  Secured by Paystack. Min: ₦100
-                </p>
-              )}
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <Shield className="w-3.5 h-3.5" />
+                Secured by Paystack. Min: ₦100
+              </p>
 
               <Button
                 onClick={() => {
                   const amt = parseInt(amount);
                   if (!amt || amt < 100) return;
-                  if (modal === "fund") {
-                    fundMutation.mutate(amt);
-                  } else {
-                    if (!bankAccount || amt > balance || amt < 1000) return;
-                    withdrawMutation.mutate(amt);
-                  }
+                  fundMutation.mutate(amt);
                 }}
                 size="lg"
                 className="w-full h-12 font-semibold cursor-pointer"
-                disabled={
-                  !amount ||
-                  parseInt(amount) < (modal === "fund" ? 100 : 1000) ||
-                  (modal === "withdraw" && (!bankAccount || parseInt(amount) > balance)) ||
-                  fundMutation.isPending ||
-                  withdrawMutation.isPending
-                }
+                disabled={!amount || parseInt(amount) < 100 || fundMutation.isPending}
               >
-                {fundMutation.isPending || withdrawMutation.isPending ? (
+                {fundMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin mr-2" />
                     Processing...
                   </>
                 ) : (
                   <>
-                    {modal === "fund" ? (
-                      <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Fund ₦{parseInt(amount || "0").toLocaleString()}
-                      </>
-                    ) : (
-                      <>
-                        <ArrowUpRight className="w-4 h-4 mr-2" />
-                        Withdraw ₦{parseInt(amount || "0").toLocaleString()}
-                      </>
-                    )}
+                    <Plus className="w-4 h-4 mr-2" />
+                    Fund ₦{parseInt(amount || "0").toLocaleString()}
                   </>
                 )}
               </Button>
