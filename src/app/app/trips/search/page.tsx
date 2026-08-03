@@ -297,8 +297,15 @@ function SearchResultsContent() {
           {providerFilter === "carpool" ? <Car className="w-10 h-10 text-muted-foreground" /> : <Bus className="w-10 h-10 text-muted-foreground" />}
           <p className="font-semibold">No {providerFilter === "carpool" ? "carpool " : ""}trips found</p>
           <p className="text-sm text-muted-foreground max-w-sm">
-            No trips available for this route on the selected date. Try a different date or route.
+            {providerFilter === "charter"
+              ? "No charter-ready trips for this route yet. Publish a request and let hosts come to you."
+              : "No trips available for this route on the selected date. Try a different date or route."}
           </p>
+          {providerFilter === "charter" && (
+            <Button onClick={() => router.push("/app/charters")} className="cursor-pointer">
+              Request a Charter
+            </Button>
+          )}
           <Button variant="outline" onClick={() => router.push("/app")} className="cursor-pointer">
             Search Again
           </Button>
