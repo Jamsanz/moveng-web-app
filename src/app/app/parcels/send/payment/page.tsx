@@ -47,7 +47,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-type PaymentMethod = "card" | "wallet" | "pay_at_terminal";
+type PaymentMethod = "card" | "wallet" | "pay_at_terminal" | "pay_on_delivery";
 
 export default function ParcelPaymentPage() {
   const router = useRouter();
@@ -287,6 +287,13 @@ export default function ParcelPaymentPage() {
               label: "Pay at Terminal",
               subtitle: "Pay when you hand over the item",
               icon: Building2,
+              disabled: false,
+            },
+            {
+              key: "pay_on_delivery" as PaymentMethod,
+              label: "Pay on Delivery",
+              subtitle: "Receiver pays when collecting the parcel",
+              icon: Package,
               disabled: false,
             },
           ]).map(({ key, label, subtitle, icon: Icon, disabled }) => (

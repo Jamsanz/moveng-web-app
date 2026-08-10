@@ -10,16 +10,17 @@ import { Label } from "@/components/ui/label";
 import { NIGERIAN_STATES, POPULAR_ROUTES } from "@/lib/constants";
 import {
   MapPin, Calendar, Users, Search, ArrowRight, ArrowUpDown,
-  Bus, QrCode, Package, Star, TrendingUp, CalendarClock,
+  Bus, Car, QrCode, Package, Star, TrendingUp, CalendarClock,
 } from "lucide-react";
 
 export default function AppHomePage() {
   const { user } = useAuth();
   const router = useRouter();
   const [tripType, setTripType] = useState<"one_way" | "round_trip">("one_way");
+  // const [providerType, setProviderType] = useState<"agency" | "carpool">("agency");
   const [originState, setOriginState] = useState("");
   const [destinationState, setDestinationState] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [passengers, setPassengers] = useState(1);
   const [showOriginDropdown, setShowOriginDropdown] = useState(false);
   const [showDestDropdown, setShowDestDropdown] = useState(false);
@@ -46,6 +47,7 @@ export default function AppHomePage() {
       date,
       passengers: passengers.toString(),
       tripType,
+      // providerType,
       ...(tripType === "round_trip" ? { returnDate } : {}),
     });
     router.push(`/app/trips/search?${params}`);
@@ -54,10 +56,8 @@ export default function AppHomePage() {
   const handleQuickRoute = (origin: string, destination: string) => {
     setOriginState(origin);
     setDestinationState(destination);
-    // Set date to tomorrow
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    setDate(tomorrow.toISOString().split("T")[0]);
+
+    setDate(new Date().toISOString().split("T")[0]);
   };
 
   const filteredOriginStates = NIGERIAN_STATES.filter((s) =>
@@ -70,6 +70,7 @@ export default function AppHomePage() {
   const quickActions = [
     { icon: Bus, label: "Search Trips", href: "#", color: "text-primary bg-primary/10" },
     { icon: Package, label: "Send Parcel", href: "/app/parcels/send", color: "text-orange-500 bg-orange-500/10" },
+    { icon: Car, label: "Carpool Host", href: "/app/carpool", color: "text-emerald-500 bg-emerald-500/10" },
     { icon: QrCode, label: "My Tickets", href: "/app/bookings", color: "text-blue-500 bg-blue-500/10" },
     { icon: Star, label: "BusPadi Miles", href: "/app/loyalty", color: "text-yellow-500 bg-yellow-500/10" },
   ];
@@ -86,6 +87,7 @@ export default function AppHomePage() {
 
       {/* Search Card */}
       <Card className="p-6 border-border/50 shadow-lg shadow-primary/5">
+
         {/* Trip type toggle */}
         <div className="flex bg-muted rounded-xl p-1 mb-6">
           {[
@@ -251,6 +253,25 @@ export default function AppHomePage() {
             )}
           </div>
 
+          {/* <div className="flex bg-muted rounded-xl p-1 mb-4">
+            {[
+              { value: "agency" as const, label: "Bus", icon: Bus },
+              { value: "carpool" as const, label: "Carpool", icon: Car },
+            ].map((type) => (
+              <button
+                key={type.value}
+                onClick={() => setProviderType(type.value)}
+                className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${providerType === type.value
+                  ? "bg-card text-foreground shadow-sm dark:bg-[#334155] dark:text-white"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
+              >
+                <type.icon className={`w-4 h-4 ${providerType === type.value ? "text-primary" : ""}`} />
+                {type.label}
+              </button>
+            ))}
+          </div> */}
+
           {/* Passengers row (shown separately for round trip) */}
           {tripType === "round_trip" && (
             <div>
@@ -290,7 +311,7 @@ export default function AppHomePage() {
       </Card>
 
       {/* Quick actions */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3">
         {quickActions.map((action) => (
           <a
             key={action.label}

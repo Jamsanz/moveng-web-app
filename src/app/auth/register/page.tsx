@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Image from "next/image";
+import { api } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,26 +39,26 @@ export default function RegisterPage() {
       return;
     }
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
     setLoading(true);
     try {
-      // TODO: Replace with actual API call
-      // const res = await api.post('/auth/register', {
-      //   profile: { firstName: form.firstName, lastName: form.lastName },
-      //   phone: form.phone,
-      //   email: form.email,
-      //   password: form.password,
-      //   referralCode: form.referralCode || undefined,
-      // });
-      await new Promise((r) => setTimeout(r, 1500));
-      setError("Registration is not yet available. Join the waitlist!");
-      // router.push('/auth/verify-otp?phone=' + encodeURIComponent(form.phone));
-    } catch {
-      setError("Registration failed. Please try again.");
+      await api.post("/auth/register", {
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        role: "passenger",
+        ...(form.referralCode.trim() ? { referralCode: form.referralCode.trim() } : {}),
+      });
+      router.push("/auth/verify-otp?phone=" + encodeURIComponent(form.phone.trim()));
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -65,8 +67,17 @@ export default function RegisterPage() {
   const update = (field: string, value: string) => setForm({ ...form, [field]: value });
 
   return (
-    <Card className="border-border/50 shadow-xl shadow-primary/5">
+    <Card className="border-border/50 shadow-xl shadow-primary/5 py-6">
       <CardHeader className="text-center space-y-2 pb-6">
+        <div className="mx-auto">
+          <Image
+            src="/logo.png"
+            alt="MoveNG Logo"
+            width={48}
+            height={48}
+            className="rounded-xl"
+          />
+        </div>
         <CardTitle className="text-2xl font-bold">Create Account</CardTitle>
         <CardDescription>Join MoveNG and start travelling smarter</CardDescription>
       </CardHeader>

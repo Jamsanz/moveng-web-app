@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { api } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -27,12 +28,11 @@ export default function ForgotPasswordPage() {
 
     setLoading(true);
     try {
-      // TODO: Replace with actual API call
-      // await api.post('/auth/forgot-password', { phone });
-      await new Promise((r) => setTimeout(r, 1500));
+      await api.post("/auth/forgot-password", { phone: phone.trim() });
       setSent(true);
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

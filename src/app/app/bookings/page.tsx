@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { flattenBookingPages, getNextBookingsPageParam, type BookingsPage } from "@/lib/bookings";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,24 @@ type Tab = "upcoming" | "completed" | "cancelled";
 export default function MyBookingsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("upcoming");
 
-  const { data, isLoading } = useQuery({
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ["bookings"],
-    queryFn: () => api.get<Booking[]>("/bookings", { limit: 50 }),
+    queryFn: ({ pageParam }) =>
+      api.get<Booking[]>("/bookings", { page: pageParam, limit: 20 }).then((res) => ({
+        data: Array.isArray(res.data) ? res.data : [],
+        meta: res.meta,
+      }) satisfies BookingsPage),
+    initialPageParam: 1,
+    getNextPageParam: getNextBookingsPageParam,
   });
 
-  const allBookings: Booking[] = Array.isArray(data?.data) ? data.data : [];
+  const allBookings = flattenBookingPages(data?.pages);
 
   const bookings = allBookings.filter((b) => {
     switch (activeTab) {
@@ -59,7 +72,14 @@ export default function MyBookingsPage() {
           { value: "upcoming" as Tab, label: "Upcoming" },
           { value: "completed" as Tab, label: "Completed" },
           { value: "cancelled" as Tab, label: "Cancelled" },
-        ].map((tab) => (
+        ].map((tab) => {
+          const count = allBookings.filter((booking) => {
+            if (tab.value === "upcoming") return ["pending", "confirmed", "checked_in"].includes(booking.status);
+            if (tab.value === "completed") return booking.status === "completed";
+            return ["cancelled", "no_show", "rebooked"].includes(booking.status);
+          }).length;
+
+          return (
           <button
             key={tab.value}
             onClick={() => setActiveTab(tab.value)}
@@ -68,9 +88,9 @@ export default function MyBookingsPage() {
               : "text-muted-foreground hover:text-foreground"
               }`}
           >
-            {tab.label}
+            {tab.label}{count > 0 ? ` (${count})` : ""}
           </button>
-        ))}
+        )})}
       </div>
 
       {/* Bookings list */}
@@ -118,9 +138,9 @@ export default function MyBookingsPage() {
                       </div>
                       {trip && typeof trip === "object" ? (
                         <div className="flex items-center gap-2 mt-2">
-                          <span className="font-bold">{trip.route?.origin?.state}</span>
+                          <span className="font-bold">{trip.route?.origin?.state ?? trip.carpoolRoute?.origin.state}</span>
                           <ArrowRight className="w-4 h-4 text-muted-foreground" />
-                          <span className="font-bold">{trip.route?.destination?.state}</span>
+                          <span className="font-bold">{trip.route?.destination?.state ?? trip.carpoolRoute?.destination.state}</span>
                         </div>
                       ) : (
                         <p className="font-bold mt-2">Trip details</p>
@@ -163,6 +183,23 @@ export default function MyBookingsPage() {
               </Link>
             );
           })}
+          {hasNextPage && (
+            <Button
+              variant="outline"
+              className="w-full cursor-pointer"
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  Loading more...
+                </>
+              ) : (
+                "Load more bookings"
+              )}
+            </Button>
+          )}
         </div>
       )}
     </div>

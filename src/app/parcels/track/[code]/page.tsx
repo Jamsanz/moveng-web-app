@@ -190,9 +190,9 @@ export default function TrackingDetailPage({
                   </h3>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-semibold">{trip.route.origin.state}</span>
+                      <span className="font-semibold">{trip.route?.origin?.state}</span>
                       <ArrowRight className="w-3 h-3 text-muted-foreground" />
-                      <span className="font-semibold">{trip.route.destination.state}</span>
+                      <span className="font-semibold">{trip.route?.destination?.state}</span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Clock className="w-3.5 h-3.5" />

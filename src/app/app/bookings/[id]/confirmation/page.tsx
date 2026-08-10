@@ -158,8 +158,10 @@ export default function BookingConfirmationPage({
               <div className="flex items-center gap-3">
                 <div className="flex-1">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">From</p>
-                  <p className="text-lg font-bold">{trip.route.origin.city || trip.route.origin.state}</p>
-                  {trip.route.origin.terminal && (
+                  <p className="text-lg font-bold">
+                    {trip.carpoolRoute?.origin?.city || trip.route?.origin?.city || trip.carpoolRoute?.origin?.state || trip.route?.origin?.state}
+                  </p>
+                  {trip.route?.origin?.terminal && (
                     <p className="text-xs text-muted-foreground truncate">{trip.route.origin.terminal}</p>
                   )}
                 </div>
@@ -169,8 +171,10 @@ export default function BookingConfirmationPage({
                 </div>
                 <div className="flex-1 text-right">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">To</p>
-                  <p className="text-lg font-bold">{trip.route.destination.city || trip.route.destination.state}</p>
-                  {trip.route.destination.terminal && (
+                  <p className="text-lg font-bold">
+                    {trip.carpoolRoute?.destination?.city || trip.route?.destination?.city || trip.carpoolRoute?.destination?.state || trip.route?.destination?.state}
+                  </p>
+                  {trip.route?.destination?.terminal && (
                     <p className="text-xs text-muted-foreground truncate">{trip.route.destination.terminal}</p>
                   )}
                 </div>

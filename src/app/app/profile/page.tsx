@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/auth-context";
 import {
   User, Mail, Phone, Shield, Edit, Star, Wallet,
   ChevronRight, LogOut, HelpCircle, Bell,
-  CreditCard, UserCircle, Award,
+  CreditCard, UserCircle, Award, Car,
 } from "lucide-react";
 import Link from "next/link";
 import { TIER_CONFIG } from "@/lib/constants";
@@ -19,6 +19,7 @@ const menuItems = [
   { icon: CreditCard, label: "Bank Account", href: "/app/wallet/bank" },
   { icon: Star, label: "BusPadi Miles", href: "/app/loyalty" },
   { icon: Award, label: "Affiliate Program", href: "/app/affiliate" },
+  { icon: Car, label: "Carpool Host", href: "/app/carpool" },
   { icon: Bell, label: "Notifications", href: "/app/notifications" },
   { icon: HelpCircle, label: "Support", href: "/app/support" },
 ];

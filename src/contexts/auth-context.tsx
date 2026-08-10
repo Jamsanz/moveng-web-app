@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(() => {
     if (typeof window === "undefined") return true;
-    return !!localStorage.getItem("moveng_access_token");
+    return !!sessionStorage.getItem("moveng_access_token");
   });
 
   const fetchUser = useCallback(async () => {
@@ -46,15 +46,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(res.data);
     } catch {
       setUser(null);
-      localStorage.removeItem("moveng_access_token");
-      localStorage.removeItem("moveng_refresh_token");
+      sessionStorage.removeItem("moveng_access_token");
+      sessionStorage.removeItem("moveng_refresh_token");
     }
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const token = localStorage.getItem("moveng_access_token");
+      const token = sessionStorage.getItem("moveng_access_token");
       if (token) await fetchUser();
       if (!cancelled) setIsLoading(false);
     })();
@@ -64,14 +64,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [fetchUser]);
 
   const login = async (accessToken: string, refreshToken: string) => {
-    localStorage.setItem("moveng_access_token", accessToken);
-    localStorage.setItem("moveng_refresh_token", refreshToken);
+    sessionStorage.setItem("moveng_access_token", accessToken);
+    sessionStorage.setItem("moveng_refresh_token", refreshToken);
     await fetchUser();
   };
 
   const logout = () => {
-    localStorage.removeItem("moveng_access_token");
-    localStorage.removeItem("moveng_refresh_token");
+    sessionStorage.removeItem("moveng_access_token");
+    sessionStorage.removeItem("moveng_refresh_token");
     setUser(null);
     window.location.href = "/auth/login";
   };

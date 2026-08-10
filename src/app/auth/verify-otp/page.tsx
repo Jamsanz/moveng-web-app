@@ -5,10 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { api } from "@/lib/api";
+import { useAuth } from "@/contexts/auth-context";
 
 function VerifyOtpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { login } = useAuth();
   const phone = searchParams.get("phone") || "";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
@@ -66,11 +69,15 @@ function VerifyOtpContent() {
     setError("");
     setLoading(true);
     try {
-      // TODO: Replace with actual API call
-      await new Promise((r) => setTimeout(r, 1500));
-      setError("Verification is not yet available. Join the waitlist!");
-    } catch {
-      setError("Invalid OTP. Please try again.");
+      const res = await api.post<{ accessToken: string; refreshToken: string }>("/auth/verify-otp", {
+        phone,
+        otp: code,
+      });
+      await login(res.data.accessToken, res.data.refreshToken);
+      router.push("/app");
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg || "Invalid OTP. Please try again.");
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } finally {
@@ -79,8 +86,13 @@ function VerifyOtpContent() {
   };
 
   const handleResend = async () => {
-    setResendTimer(60);
-    // TODO: Call resend OTP API
+    try {
+      await api.post("/auth/resend-otp", { phone });
+      setResendTimer(60);
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg || "Failed to resend OTP. Please try again.");
+    }
   };
 
   const maskedPhone = phone ? phone.replace(/(\d{3})(\d+)(\d{4})/, "$1****$3") : "your phone";

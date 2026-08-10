@@ -216,13 +216,13 @@ export default function SendParcelPage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-500 font-bold text-xs">
-                      {trip.agency.name.substring(0, 2).toUpperCase()}
+                      {(trip.agency?.name ?? "AG").substring(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-semibold text-sm">{trip.agency.name}</p>
+                      <p className="font-semibold text-sm">{trip.agency?.name ?? "Agency"}</p>
                       <div className="flex items-center gap-1">
                         <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs text-muted-foreground">{typeof trip.agency.rating === "object" ? (trip.agency.rating.average?.toFixed(1) || "N/A") : (trip.agency.rating?.toFixed(1) || "N/A")}</span>
+                        <span className="text-xs text-muted-foreground">{typeof trip.agency?.rating === "object" ? (trip.agency.rating.average?.toFixed(1) || "N/A") : (typeof trip.agency?.rating === "number" ? trip.agency.rating.toFixed(1) : "N/A")}</span>
                       </div>
                     </div>
                   </div>
@@ -234,7 +234,7 @@ export default function SendParcelPage() {
                       })}
                     </span>
                     <span>·</span>
-                    <span>{trip.vehicle.type}</span>
+                    <span>{trip.vehicle?.type ?? "Bus"}</span>
                   </div>
                 </div>
                 <div className="text-right">

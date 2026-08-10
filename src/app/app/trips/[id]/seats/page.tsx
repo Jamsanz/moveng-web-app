@@ -9,9 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Trip, Seat, TripSeatStatus } from "@/types";
 import {
-  ArrowLeft, ArrowRight, Clock, MapPin, Users,
-  Star, Bus, Loader2, AlertCircle, CheckCircle2,
-  Info, Lock,
+  ArrowLeft, ArrowRight, Clock, MapPin,
+  Loader2, AlertCircle, Lock,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -49,10 +48,11 @@ export default function SeatSelectionPage({
 
   const trip = tripData?.data;
   const seatStatuses = seatsData?.data?.seats || (Array.isArray(seatsData?.data) ? seatsData.data : []);
+  const layout = trip?.vehicle?.seatLayout ?? trip?.carpoolVehicle?.seatLayout;
 
   // Build seat grid from vehicle seatLayout + seat statuses from API
   const seats: Seat[] = (() => {
-    if (!trip?.vehicle?.seatLayout) {
+    if (!layout) {
       // Fallback: use API seats without layout
       return seatStatuses.map((s: TripSeatStatus, i: number) => ({
         number: s.seatNumber || s.number || String(i + 1),
@@ -62,11 +62,10 @@ export default function SeatSelectionPage({
         status: (s.status || "available") as Seat["status"],
       }));
     }
-    const layout = trip.vehicle.seatLayout.layout;
     const result: Seat[] = [];
-    for (let rowIdx = 0; rowIdx < layout.length; rowIdx++) {
-      for (let colIdx = 0; colIdx < layout[rowIdx].length; colIdx++) {
-        const cell = layout[rowIdx][colIdx];
+    for (let rowIdx = 0; rowIdx < layout.layout.length; rowIdx++) {
+      for (let colIdx = 0; colIdx < layout.layout[rowIdx].length; colIdx++) {
+        const cell = layout.layout[rowIdx][colIdx];
         if (cell && cell !== "D" && cell !== null) {
           const apiSeat = seatStatuses.find((s: TripSeatStatus) => (s.seatNumber || s.number) === cell);
           result.push({
@@ -105,7 +104,7 @@ export default function SeatSelectionPage({
 
   // Organize seats into rows
   const maxRow = seats.length > 0 ? Math.max(...seats.map((s) => s.row)) : 0;
-  const maxCol = seats.length > 0 ? Math.max(...seats.map((s) => s.column)) : (trip?.vehicle?.seatLayout?.columns || 0);
+  const maxCol = seats.length > 0 ? Math.max(...seats.map((s) => s.column)) : (layout?.columns || 0);
 
   const isLoading = tripLoading || seatsLoading;
 
@@ -164,19 +163,19 @@ export default function SeatSelectionPage({
             {/* Vehicle front indicator */}
             <div className="flex justify-center mb-4">
               <div className="px-4 py-1.5 bg-muted rounded-full text-xs font-medium text-muted-foreground">
-                🚌 Front of vehicle
+                {trip.providerType === "carpool" ? "🚗" : "🚌"} Front of vehicle
               </div>
             </div>
 
             {/* Seat grid */}
             <div className="flex flex-col items-center gap-2">
-              {trip.vehicle.seatLayout ? (
-                trip.vehicle.seatLayout.layout.map((row, rowIdx) => (
+              {layout ? (
+                layout.layout.map((row, rowIdx) => (
                   <div key={rowIdx} className="flex gap-2 items-center">
                     <span className="w-6 text-center text-xs text-muted-foreground">{rowIdx + 1}</span>
                     {row.map((cell, colIdx) => {
                       if (cell === null) {
-                        return <div key={colIdx} className="w-10 h-10" />;
+                        return <div key={"col"+colIdx} className="w-10 h-10" />;
                       }
                       if (cell === "D") {
                         return (
@@ -260,21 +259,29 @@ export default function SeatSelectionPage({
             <h3 className="font-semibold mb-4">Trip Summary</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                  {trip.agency.name.substring(0, 2).toUpperCase()}
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${trip.providerType === "carpool" ? "bg-emerald-500/10 text-emerald-600" : "bg-primary/10 text-primary"}`}>
+                  {trip.providerType === "carpool" ? "🚗" : (trip.agency?.name ?? "BU").substring(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">{trip.agency.name}</p>
-                  <p className="text-xs text-muted-foreground">{trip.vehicle.type}</p>
+                  <p className="font-semibold text-sm">
+                    {trip.providerType === "carpool"
+                      ? `${(trip as any).host?.profile?.firstName || "Private"}'s Car`
+                      : (trip.agency?.name ?? "Bus")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {trip.providerType === "carpool"
+                      ? [trip.carpoolVehicle?.make, trip.carpoolVehicle?.model].filter(Boolean).join(" ") || "Private car"
+                      : (trip.vehicle?.type ?? "Bus")}
+                  </p>
                 </div>
               </div>
 
               <div className="border-t border-border pt-3 space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="w-4 h-4 text-primary shrink-0" />
-                  <span>{trip.route.origin.state}</span>
+                  <span>{trip.carpoolRoute?.origin?.state ?? trip.route?.origin?.state}</span>
                   <ArrowRight className="w-3 h-3 text-muted-foreground" />
-                  <span>{trip.route.destination.state}</span>
+                  <span>{trip.carpoolRoute?.destination?.state ?? trip.route?.destination?.state}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Clock className="w-4 h-4 shrink-0" />

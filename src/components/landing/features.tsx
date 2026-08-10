@@ -2,10 +2,10 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Search, QrCode, Package, Star } from "lucide-react";
+import { Search, QrCode, Package, Star, Car } from "lucide-react";
 import { FEATURES } from "@/lib/constants";
 
-const icons = { Search, QrCode, Package, Star };
+const icons = { Search, QrCode, Package, Star, Car };
 
 export function Features() {
   const ref = useRef(null);
@@ -14,7 +14,7 @@ export function Features() {
   return (
     <section id="features" className="py-24 lg:py-32 relative" ref={ref}>
       {/* Subtle background */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-surface/50 to-background" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-b from-background via-surface/50 to-background" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
@@ -29,7 +29,7 @@ export function Features() {
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
             Everything You Need for{" "}
-            <span className="bg-gradient-to-r from-primary to-[#34D399] bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-primary to-[#34D399] bg-clip-text text-transparent">
               Road Travel
             </span>
           </h2>
@@ -42,16 +42,18 @@ export function Features() {
         <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
           {FEATURES.map((feature, i) => {
             const Icon = icons[feature.icon as keyof typeof icons];
+            const isLast = i === FEATURES.length - 1;
             return (
               <motion.div
                 key={feature.tag}
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: i * 0.15, duration: 0.5 }}
+                className={`${isLast ? "md:hidden" : ""}`}
               >
                 <div className="group relative bg-card border border-border rounded-2xl p-6 lg:p-8 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 h-full">
                   {/* Gradient bar */}
-                  <div className={`absolute top-0 left-6 right-6 h-1 rounded-b-full bg-gradient-to-r ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute top-0 left-6 right-6 h-1 rounded-b-full bg-linear-to-r ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
 
                   <div className="space-y-4">
                     {/* Icon + Tag */}
@@ -76,7 +78,7 @@ export function Features() {
                   </div>
 
                   {/* Hover gradient overlay */}
-                  <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300`} />
+                  <div className={`absolute inset-0 rounded-2xl bg-linear-to-br ${feature.gradient} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300`} />
                 </div>
               </motion.div>
             );

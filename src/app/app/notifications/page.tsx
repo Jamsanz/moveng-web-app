@@ -30,21 +30,21 @@ export default function NotificationsPage() {
   });
 
   const markAllMutation = useMutation({
-    mutationFn: () => api.patch("/notifications/read-all"),
+    mutationFn: () => api.post("/notifications/read-all"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 
   const markOneMutation = useMutation({
-    mutationFn: (id: string) => api.patch(`/notifications/${id}/read`),
+    mutationFn: (id: string) => api.put(`/notifications/${id}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 
   const notifications = data?.data || [];
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
@@ -92,10 +92,10 @@ export default function NotificationsPage() {
               <Card
                 key={notif._id}
                 className={`p-4 cursor-pointer transition-all hover:border-primary/20 ${
-                  !notif.isRead ? "bg-primary/[0.02] border-primary/10" : ""
+                  !notif.read ? "bg-primary/[0.02] border-primary/10" : ""
                 }`}
                 onClick={() => {
-                  if (!notif.isRead) markOneMutation.mutate(notif._id);
+                  if (!notif.read) markOneMutation.mutate(notif._id);
                 }}
               >
                 <div className="flex items-start gap-3">
@@ -104,10 +104,10 @@ export default function NotificationsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <p className={`text-sm ${!notif.isRead ? "font-semibold" : "font-medium"}`}>
+                      <p className={`text-sm ${!notif.read ? "font-semibold" : "font-medium"}`}>
                         {notif.title}
                       </p>
-                      {!notif.isRead && (
+                      {!notif.read && (
                         <div className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />
                       )}
                     </div>

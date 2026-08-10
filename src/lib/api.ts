@@ -28,7 +28,7 @@ function onTokenRefreshed(token: string) {
 apiClient.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("moveng_access_token");
+      const token = sessionStorage.getItem("moveng_access_token");
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -68,7 +68,7 @@ apiClient.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      const refreshToken = localStorage.getItem("moveng_refresh_token");
+      const refreshToken = sessionStorage.getItem("moveng_refresh_token");
       if (!refreshToken) throw new Error("No refresh token");
 
       const res = await axios.post(
@@ -80,8 +80,8 @@ apiClient.interceptors.response.use(
       if (res.data.success && res.data.data?.accessToken) {
         const newAccess = res.data.data.accessToken;
         const newRefresh = res.data.data.refreshToken || refreshToken;
-        localStorage.setItem("moveng_access_token", newAccess);
-        localStorage.setItem("moveng_refresh_token", newRefresh);
+        sessionStorage.setItem("moveng_access_token", newAccess);
+        sessionStorage.setItem("moveng_refresh_token", newRefresh);
 
         onTokenRefreshed(newAccess);
         originalRequest.headers.Authorization = `Bearer ${newAccess}`;
@@ -92,8 +92,8 @@ apiClient.interceptors.response.use(
       // Refresh failed — clear tokens and redirect to login
       refreshSubscribers.forEach((cb) => cb(""));
       refreshSubscribers = [];
-      localStorage.removeItem("moveng_access_token");
-      localStorage.removeItem("moveng_refresh_token");
+      sessionStorage.removeItem("moveng_access_token");
+      sessionStorage.removeItem("moveng_refresh_token");
       if (typeof window !== "undefined") {
         window.location.href = "/auth/login";
       }
@@ -128,6 +128,11 @@ export const api = {
 
   delete: <T = unknown>(url: string) =>
     apiClient.delete<{ success: boolean; data: T; message: string }>(url).then((r) => r.data),
+
+  upload: <T = unknown>(url: string, formData: FormData) =>
+    apiClient.post<{ success: boolean; data: T; message: string }>(url, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }).then((r) => r.data),
 };
 
 export default apiClient;

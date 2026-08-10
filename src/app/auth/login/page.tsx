@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
+import { Logo } from "@/components/shared/logo";
+import Image from "next/image";
 
 type LoginMode = "email" | "phone";
 
@@ -48,8 +50,17 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="border-border/50 shadow-xl shadow-primary/5">
+    <Card className="border-border/50 shadow-xl shadow-primary/5 py-6">
       <CardHeader className="text-center space-y-2 pb-6">
+        <div className="mx-auto">
+          <Image
+            src="/logo.png"
+            alt="MoveNG Logo"
+            width={48}
+            height={48}
+            className="rounded-xl"
+          />
+        </div>
         <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
         <CardDescription>Sign in to your MoveNG account</CardDescription>
       </CardHeader>
@@ -62,7 +73,7 @@ export default function LoginPage() {
               onClick={() => { setMode("email"); setForm({ ...form, identifier: "" }); }}
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${mode === "email"
                 ? "bg-card text-foreground shadow-sm dark:bg-[#334155] dark:text-white"
-                  : "text-muted-foreground hover:text-foreground"
+                : "text-muted-foreground hover:text-foreground"
                 }`}
             >
               <Mail className="w-4 h-4" />
@@ -73,7 +84,7 @@ export default function LoginPage() {
               onClick={() => { setMode("phone"); setForm({ ...form, identifier: "" }); }}
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${mode === "phone"
                 ? "bg-card text-foreground shadow-sm dark:bg-[#334155] dark:text-white"
-                  : "text-muted-foreground hover:text-foreground"
+                : "text-muted-foreground hover:text-foreground"
                 }`}
             >
               <Phone className="w-4 h-4" />

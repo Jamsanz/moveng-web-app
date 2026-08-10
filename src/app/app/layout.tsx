@@ -200,51 +200,52 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
         {children}
       </main>
-
-      {/* Mobile bottom nav — matches mobile app design */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pb-1">
-        <div className="flex items-center gap-3">
-          {/* Main tabs pill */}
-          <div className="flex-1 flex items-center justify-around bg-card rounded-full shadow-lg shadow-black/10 border border-border/50 py-2 px-1">
-            {([
-              { icon: Home, label: "Home", href: "/app" },
-              { icon: Bus, label: "My Trips", href: "/app/bookings" },
-              { icon: Package, label: "Parcels", href: "/app/parcels" },
-              { icon: Star, label: "Rewards", href: "/app/loyalty" },
-            ] as const).map((item) => {
-              const isActive = item.href === "/app"
-                ? pathname === "/app"
-                : pathname === item.href || pathname.startsWith(item.href + "/");
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-1.5 transition-colors ${isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground"
-                    }`}
-                >
-                  <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
-                  <span className={`text-[10px] leading-tight ${isActive ? "font-bold text-primary" : "font-medium"}`}>
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Profile floating button */}
-          <Link
-            href="/app/profile"
-            className={`shrink-0 w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-black/10 border border-border/50 transition-colors ${pathname === "/app/profile" || pathname.startsWith("/app/profile/")
-                ? "bg-primary/10 text-primary"
-                : "bg-card text-muted-foreground"
-              }`}
-          >
-            <User className="w-6 h-6" strokeWidth={2} />
-          </Link>
-        </div>
-      </nav>
     </div>
   );
 }
+
+
+      // {/* Mobile bottom nav — matches mobile app design */}
+      // <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pb-1">
+      //   <div className="flex items-center gap-3">
+      //     {/* Main tabs pill */}
+      //     <div className="flex-1 flex items-center justify-around bg-card rounded-full shadow-lg shadow-black/10 border border-border/50 py-2 px-1">
+      //       {([
+      //         { icon: Home, label: "Home", href: "/app" },
+      //         { icon: Bus, label: "My Trips", href: "/app/bookings" },
+      //         { icon: Package, label: "Parcels", href: "/app/parcels" },
+      //         { icon: Star, label: "Rewards", href: "/app/loyalty" },
+      //       ] as const).map((item) => {
+      //         const isActive = item.href === "/app"
+      //           ? pathname === "/app"
+      //           : pathname === item.href || pathname.startsWith(item.href + "/");
+      //         return (
+      //           <Link
+      //             key={item.href}
+      //             href={item.href}
+      //             className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-1.5 transition-colors ${isActive
+      //                 ? "bg-primary/10 text-primary"
+      //                 : "text-muted-foreground"
+      //               }`}
+      //           >
+      //             <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
+      //             <span className={`text-[10px] leading-tight ${isActive ? "font-bold text-primary" : "font-medium"}`}>
+      //               {item.label}
+      //             </span>
+      //           </Link>
+      //         );
+      //       })}
+      //     </div>
+
+      //     {/* Profile floating button */}
+      //     <Link
+      //       href="/app/profile"
+      //       className={`shrink-0 w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-black/10 border border-border/50 transition-colors ${pathname === "/app/profile" || pathname.startsWith("/app/profile/")
+      //           ? "bg-primary/10 text-primary"
+      //           : "bg-card text-muted-foreground"
+      //         }`}
+      //     >
+      //       <User className="w-6 h-6" strokeWidth={2} />
+      //     </Link>
+      //   </div>
+      // </nav>

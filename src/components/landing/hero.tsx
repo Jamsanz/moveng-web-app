@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Bus, MapPin, QrCode, Shield, Home, Ticket, Package, Star, User } from "lucide-react";
+import { ArrowRight, Bus, Car, MapPin, QrCode, Shield, Home, Ticket, Package, Star, User } from "lucide-react";
 
 const tabNavItems = [
   { icon: Home, label: "Home" },
@@ -16,6 +16,7 @@ import Link from "next/link";
 
 const trustItems = [
   { icon: Bus, label: "50+ Agencies" },
+  { icon: Car, label: "Interstate Carpool" },
   { icon: MapPin, label: "37 States" },
   { icon: QrCode, label: "Digital QR Tickets" },
   { icon: Shield, label: "Secure Payments" },
@@ -129,6 +130,18 @@ export function Hero() {
 
                   {/* Search card */}
                   <div className="bg-surface rounded-xl p-3 space-y-3 border border-border">
+                    {/* Bus / Carpool toggle */}
+                    <div className="flex bg-muted rounded-lg p-0.5">
+                      <div className="flex-1 flex items-center justify-center gap-1 text-[10px] font-semibold py-1.5 bg-card rounded-md shadow-sm">
+                        <Bus className="w-2.5 h-2.5 text-primary" />
+                        Bus
+                      </div>
+                      <div className="flex-1 flex items-center justify-center gap-1 text-[10px] text-muted-foreground py-1.5">
+                        <Car className="w-2.5 h-2.5" />
+                        Carpool
+                      </div>
+                    </div>
+
                     {/* Trip type toggle */}
                     <div className="flex bg-muted rounded-lg p-0.5">
                       <div className="flex-1 text-center text-[10px] font-semibold py-1.5 bg-card rounded-md shadow-sm">One Way</div>
@@ -209,7 +222,7 @@ export function Hero() {
                     {tabNavItems.slice(-1).map((tab, i) => (
                       <div key={tab.label} className="flex flex-col items-center gap-0.5">
                         <tab.icon className={`w-4 h-4 ${i === 0 ? "text-primary" : "text-muted-foreground"}`} strokeWidth={i === 0 ? 2.5 : 1.5} />
-      
+
                       </div>
                     ))}
                   </div>

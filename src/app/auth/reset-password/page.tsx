@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { api } from "@/lib/api";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -33,8 +34,8 @@ function ResetPasswordContent() {
       return;
     }
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
@@ -45,11 +46,15 @@ function ResetPasswordContent() {
 
     setLoading(true);
     try {
-      // TODO: Replace with actual API call
-      await new Promise((r) => setTimeout(r, 1500));
+      await api.post("/auth/reset-password", {
+        phone,
+        otp: form.otp,
+        newPassword: form.password,
+      });
       setSuccess(true);
-    } catch {
-      setError("Invalid OTP or something went wrong.");
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg || "Invalid OTP or something went wrong.");
     } finally {
       setLoading(false);
     }
